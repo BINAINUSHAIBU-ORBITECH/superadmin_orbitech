@@ -1,0 +1,8 @@
+/* Client-side account and platform switches. Production enforcement must run on a server. */
+(()=>{'use strict';
+function state(){try{return JSON.parse(localStorage.getItem('orbitech-admin-state-v1')||'{}')}catch(_){return{}}}
+function check(){const db=state(),profile=(()=>{try{return JSON.parse(localStorage.getItem('orbit-user-profile')||'{}')}catch(_){return{}}})();const email=String(profile.email||'').toLowerCase();const user=(db.users||[]).find(u=>String(u.email||'').toLowerCase()===email);const reason=user?.status==='blocked'?'blocked':user?.status==='locked'?'locked':db.settings?.maintenanceMode?'maintenance':'';if(!reason)return;
+ const overlay=document.createElement('div');overlay.id='orbitech-access-notice';overlay.style.cssText='position:fixed;inset:0;z-index:2147483647;background:#070d18;color:#eef5ff;display:grid;place-items:center;padding:24px;font:16px/1.6 system-ui;text-align:center';const card=document.createElement('div');card.style.cssText='max-width:520px;border:1px solid #30445f;border-radius:18px;padding:32px;background:#111d30;box-shadow:0 20px 80px #0009';const title=document.createElement('h1');title.textContent=reason==='maintenance'?'ORBITECH maintenance':`Account ${reason}`;const msg=document.createElement('p');msg.textContent=reason==='maintenance'?'The platform is temporarily unavailable. Please try again later.':'Your account access has been restricted by the platform administrator. Please contact support.';card.append(title,msg);overlay.append(card);document.body.append(overlay);
+}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',check,{once:true});else check();
+})();
