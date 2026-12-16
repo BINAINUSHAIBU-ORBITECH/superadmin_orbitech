@@ -5,11 +5,29 @@
 <meta name="description" content="ORBITECH Super Admin Control Center"><title>ORBITECH · Super Admin</title>
 <link rel="stylesheet" href="css/admin.css">
 </head>
-<body>
+<body class="admin-locked">
+
+<div class="admin-auth-overlay" id="adminAuthOverlay">
+  <form class="admin-auth-card" id="adminAuthForm" autocomplete="on">
+    <div class="admin-auth-mark">O</div>
+    <div class="eyebrow">RESTRICTED ACCESS</div>
+    <h1 id="adminAuthTitle">Super Admin Login</h1>
+    <p id="adminAuthMessage">Enter your Super Admin password to access the control center.</p>
+    <label for="adminAuthPassword">Super Admin password</label>
+    <input id="adminAuthPassword" type="password" autocomplete="current-password" required minlength="12" placeholder="Enter password">
+    <label for="adminAuthConfirm" id="adminAuthConfirmLabel" hidden>Confirm password</label>
+    <input id="adminAuthConfirm" type="password" autocomplete="new-password" minlength="12" placeholder="Confirm password" hidden>
+    <p class="admin-auth-hint" id="adminAuthHint">Password is required for this dashboard only. Your streaming/user pages are unchanged.</p>
+    <p class="admin-auth-error" id="adminAuthError" role="alert" aria-live="polite"></p>
+    <button class="btn primary admin-auth-submit" id="adminAuthSubmit" type="submit">Unlock Super Admin</button>
+  </form>
+</div>
+
 <div class="admin-shell">
   <aside class="admin-side"><a class="brand" href="index.html"><span class="brand-icon">O</span><span>ORBITECH<small>SUPER ADMIN</small></span></a>
     <div class="side-label">CONTROL CENTER</div>
     <button class="side-link active" data-tab="overview">▦ Overview</button>
+    <button class="side-link" data-tab="monitor">◉ System monitor</button>
     <button class="side-link" data-tab="users">♙ All users</button>
     <button class="side-link" data-tab="payments">＄ Payments</button>
     <button class="side-link" data-tab="subscriptions">◷ Subscriptions</button>
@@ -20,12 +38,12 @@
     <div class="side-bottom"><a href="index.html">← Back to streaming</a><span class="local-tag">LOCAL MODE</span></div>
   </aside>
   <main class="admin-main">
-    <header class="admin-top"><div><div class="eyebrow">ORBITECH-TV WORLD / MANAGEMENT</div><h1 id="pageTitle">Overview</h1></div><div class="top-actions"><span class="status-dot">● CONTROL PANEL</span><button class="btn outline" id="exportBtn">⇩ Export data</button></div></header>
+    <header class="admin-top"><div><div class="eyebrow">ORBITECH-TV WORLD / MANAGEMENT</div><h1 id="pageTitle">Overview</h1></div><div class="top-actions"><span class="status-dot">● CONTROL PANEL</span><button class="btn outline" id="exportBtn">⇩ Export data</button><button class="btn danger" id="adminLogoutBtn" type="button">Log out</button></div></header>
     <div class="notice"><strong>Local prototype:</strong> This build stores admin data in this browser only. It does not provide secure authentication, cross-device user control, or verified payment processing. Connect a protected server/API and payment provider before production use.</div>
     <section class="tab-page active" id="tab-overview">
       <div class="welcome"><div><span class="eyebrow">SYSTEM SUMMARY</span><h2>Platform command center</h2><p>Monitor users, subscriptions, transactions and platform controls.</p></div><div class="welcome-mark">◈</div></div>
       <div class="metric-grid"><article class="metric"><span>Total users</span><b id="metricUsers">0</b><small>Local user records</small></article><article class="metric"><span>Active accounts</span><b id="metricActive">0</b><small>Not blocked or locked</small></article><article class="metric"><span>Paid transactions</span><b id="metricPaid">0</b><small>Manually marked paid</small></article><article class="metric"><span>Recorded revenue</span><b id="metricRevenue">$0.00</b><small>Local ledger total</small></article></div>
-      <div class="two-col"><section class="panel"><div class="panel-head"><h3>Recent activity</h3><button class="text-btn" data-go="security">View logs →</button></div><div id="recentActivity" class="activity-list"></div></section><section class="panel"><div class="panel-head"><h3>Quick controls</h3></div><div class="quick-grid"><button data-go="users">♙ Manage users</button><button data-go="payments">＄ Review payments</button><button data-go="settings">⚙ App settings</button><button data-go="admins">♜ Admin access</button></div></section></div>
+      <div class="two-col"><section class="panel"><div class="panel-head"><h3>Recent activity</h3><button class="text-btn" data-go="security">View logs →</button></div><div id="recentActivity" class="activity-list"></div></section><section class="panel"><div class="panel-head"><h3>Quick controls</h3></div><div class="quick-grid"><button data-go="users">♙ Manage users</button><button data-go="payments">＄ Review payments</button><button data-go="settings">⚙ App settings</button><button data-go="admins">♜ Admin access</button><button data-go="monitor">◉ System monitor</button></div></section></div>
     </section>
     <section class="tab-page" id="tab-users"><section class="panel"><div class="panel-head"><div><h3>User management</h3><p>Search, create and control local user records.</p></div><button class="btn primary" id="addUserBtn">＋ Add user</button></div><div class="toolbar bulk-toolbar"><input id="userSearch" placeholder="Search name, email or phone..."><select id="userFilter"><option value="all">All statuses</option><option value="active">Active</option><option value="locked">Locked</option><option value="blocked">Blocked</option></select><button class="mini" id="bulkUnlockUsers">Unlock all</button><button class="mini danger" id="bulkLockUsers">Lock all</button><button class="mini" id="bulkUnblockUsers">Unblock all</button><button class="mini danger" id="bulkBlockUsers">Block all</button></div><div class="table-wrap"><table><thead><tr><th>User</th><th>Package</th><th>Status</th><th>Joined</th><th>Controls</th></tr></thead><tbody id="usersBody"></tbody></table></div></section></section>
     <section class="tab-page" id="tab-payments"><section class="panel"><div class="panel-head"><div><h3>Payment ledger</h3><p>Record and track payment references. Status is not gateway-verified.</p></div><button class="btn primary" id="addPaymentBtn">＋ Record payment</button></div><div class="toolbar"><input id="paymentSearch" placeholder="Search transaction, customer or reference"><select id="paymentFilter"><option value="all">All payments</option><option value="paid">Paid</option><option value="pending">Pending</option><option value="failed">Failed</option><option value="refunded">Refunded</option></select></div><div class="table-wrap"><table><thead><tr><th>Transaction</th><th>Customer</th><th>Amount</th><th>Method / Ref</th><th>Status</th><th>Action</th></tr></thead><tbody id="paymentsBody"></tbody></table></div></section></section>
@@ -38,11 +56,30 @@
     </section>
     <section class="tab-page" id="tab-admins"><section class="panel"><div class="panel-head"><div><h3>Administrator roles</h3><p>Local role directory only. This is not an authentication or authorization system.</p></div><button class="btn primary" id="addAdminBtn">＋ Add admin</button></div><div class="table-wrap"><table><thead><tr><th>Administrator</th><th>Role</th><th>Permissions</th><th>Action</th></tr></thead><tbody id="adminsBody"></tbody></table></div></section></section>
     <section class="tab-page" id="tab-settings"><section class="panel"><div class="panel-head"><div><h3>Global application settings</h3><p>Configure defaults stored in this browser.</p></div></div><div class="form-grid"><label>Platform name<input id="settingName" value="ORBITECH-TV WORLD"></label><label>Default currency<select id="settingCurrency"><option>USD</option><option>NGN</option><option>GBP</option><option>EUR</option></select></label><label>Trial duration (minutes)<input id="settingTrial" type="number" min="0" max="10080" value="3"></label><label>Package validity (days)<input id="settingValidity" type="number" min="1" max="3650" value="30"></label><label class="wide">Support email<input id="settingSupport" type="email" placeholder="support@example.com"></label><label>Default user role<select id="settingRole"><option>Customer</option><option>Member</option><option>Premium</option></select></label><label>Maximum devices per user<input id="settingDevices" type="number" min="1" max="20" value="3"></label><label>Payment provider label<input id="settingPaymentProvider" placeholder="Stripe / Paystack / Flutterwave"></label><label>Support phone<input id="settingSupportPhone" placeholder="Support contact"></label></div><div class="form-actions"><button class="btn primary" id="saveSettings">Save global settings</button><button class="btn danger" id="resetSettings">Reset settings</button></div></section></section>
+
+    <section class="tab-page" id="tab-monitor">
+      <section class="panel monitor-hero"><div><span class="eyebrow">OPERATIONAL VISIBILITY</span><h2>System monitor</h2><p>Live browser and locally available platform diagnostics. Refreshes automatically every 15 seconds.</p></div><div class="monitor-actions"><span id="monitorLastUpdated" class="muted-small">Waiting for first check…</span><button class="btn primary" id="refreshMonitor">↻ Refresh monitor</button></div></section>
+      <div class="monitor-grid">
+        <article class="metric monitor-metric"><span>Browser connectivity</span><b id="monitorNetwork">Checking…</b><small id="monitorNetworkDetail">Network status from this browser</small></article>
+        <article class="metric monitor-metric"><span>Admin session</span><b id="monitorSession">Checking…</b><small>Current browser session only</small></article>
+        <article class="metric monitor-metric"><span>Channel catalog</span><b id="monitorCatalog">Not loaded</b><small id="monitorCatalogDetail">Catalog cache status</small></article>
+        <article class="metric monitor-metric"><span>Local data storage</span><b id="monitorStorage">Checking…</b><small id="monitorStorageDetail">Browser storage availability</small></article>
+      </div>
+      <div class="monitor-grid monitor-grid-3">
+        <article class="metric"><span>User records</span><b id="monitorUsers">0</b><small id="monitorUsersDetail">Active / locked / blocked</small></article>
+        <article class="metric"><span>Channel controls</span><b id="monitorChannelStates">0</b><small id="monitorChannelDetail">Saved overrides</small></article>
+        <article class="metric"><span>Payment records</span><b id="monitorPayments">0</b><small id="monitorPaymentsDetail">Paid / pending / failed / refunded</small></article>
+      </div>
+      <section class="panel"><div class="panel-head"><div><h3>Diagnostic checks</h3><p>Checks that can be verified from this browser without a server connection.</p></div><span class="pill active" id="monitorOverall">LOCAL CHECKS</span></div><div id="monitorChecks" class="monitor-checks"></div></section>
+      <section class="panel"><div class="panel-head"><div><h3>Recent administrative activity</h3><p>Latest events recorded in this browser.</p></div><button class="text-btn" data-go="security">Open full logs →</button></div><div id="monitorActivity" class="activity-list"></div></section>
+      <div class="notice monitor-note"><strong>Monitoring limitation:</strong> This static/browser-local build cannot see real-time viewers, remote users, server CPU/RAM, API uptime, payment gateway events, or stream playback health across devices. Those require a backend monitoring endpoint and client heartbeat/telemetry.</div>
+    </section>
     <section class="tab-page" id="tab-security"><section class="panel"><div class="panel-head"><div><h3>Security & activity log</h3><p>Administrative actions recorded in local browser storage.</p></div><button class="btn danger" id="clearLogs">Clear logs</button></div><div id="allActivity" class="activity-list"></div></section></section>
     <footer>ORBITECH SUPER ADMIN · Local management interface · <span id="lastSaved">Changes save in this browser</span></footer>
   </main>
 </div>
 <div class="modal" id="modal" hidden><form class="modal-card" id="modalForm"><div class="panel-head"><h3 id="modalTitle">Add record</h3><button type="button" class="icon-btn" id="closeModal">✕</button></div><div id="modalFields" class="modal-fields"></div><div class="form-actions"><button type="button" class="btn outline" id="cancelModal">Cancel</button><button class="btn primary" type="submit">Save record</button></div></form></div>
 <div class="toast" id="toast" role="status"></div>
+<script src="js/admin-auth.js" defer></script>
 <script src="js/admin.js" defer></script>
 </body></html>
