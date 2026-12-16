@@ -2,3 +2,50 @@
 @media(max-width:900px){.admin-shell{grid-template-columns:1fr}.admin-side{position:static;padding:12px;display:flex;flex-direction:row;flex-wrap:wrap;align-items:center}.brand{margin:0 10px 8px;width:100%}.side-label,.side-bottom{display:none}.side-link{font-size:12px;padding:9px}.admin-main{padding:20px 14px}.metric-grid{grid-template-columns:repeat(2,1fr)}}@media(max-width:600px){.admin-top{align-items:flex-start;flex-direction:column}.top-actions{width:100%;justify-content:space-between}.two-col{grid-template-columns:1fr}.form-grid{grid-template-columns:1fr}.form-grid .wide{grid-column:auto}.welcome{padding:18px}.welcome-mark{font-size:40px}.toolbar{flex-direction:column}.panel{padding:14px}.metric{padding:13px}.metric b{font-size:24px}}
 
 .bulk-toolbar{flex-wrap:wrap}.bulk-toolbar input{min-width:220px}.bulk-toolbar .mini{white-space:nowrap}#channelsBody small{color:var(--muted);font-size:10px}
+
+
+/* Super Admin-only login gate */
+body.admin-locked { overflow: hidden; }
+body.admin-locked .admin-shell { visibility: hidden; }
+.admin-auth-overlay {
+  position: fixed; inset: 0; z-index: 99999; display: grid; place-items: center;
+  padding: 22px; background: radial-gradient(circle at 50% 0%, #18345b 0, #08111f 48%, #050a12 100%);
+}
+.admin-auth-overlay[hidden] { display: none !important; }
+.admin-auth-card {
+  width: min(100%, 430px); padding: 34px; border: 1px solid rgba(116,170,231,.28);
+  border-radius: 20px; background: rgba(13,25,43,.97); color: #eef5ff;
+  box-shadow: 0 28px 90px rgba(0,0,0,.48);
+}
+.admin-auth-mark {
+  width: 52px; height: 52px; display: grid; place-items: center; margin-bottom: 22px;
+  border-radius: 15px; background: linear-gradient(135deg,#1b9be8,#6157e8);
+  color: white; font-size: 28px; font-weight: 900;
+}
+.admin-auth-card .eyebrow { color: #71bfff; font-size: 11px; letter-spacing: .16em; font-weight: 800; }
+.admin-auth-card h1 { margin: 8px 0; font-size: 25px; line-height: 1.2; }
+.admin-auth-card p { color: #aebed2; line-height: 1.55; font-size: 13px; }
+.admin-auth-card label { display: block; margin: 18px 0 7px; color: #dce9f8; font-size: 12px; font-weight: 700; }
+.admin-auth-card input {
+  box-sizing: border-box; width: 100%; min-height: 46px; padding: 12px 13px;
+  border: 1px solid #304967; border-radius: 10px; outline: none;
+  background: #081421; color: #fff; font: inherit;
+}
+.admin-auth-card input:focus { border-color: #35a8ff; box-shadow: 0 0 0 3px rgba(53,168,255,.14); }
+.admin-auth-card .admin-auth-hint { margin: 12px 0 0; font-size: 11px; }
+.admin-auth-card .admin-auth-error { min-height: 18px; margin: 8px 0; color: #ff8f96; font-weight: 700; }
+.admin-auth-submit { width: 100%; min-height: 46px; justify-content: center; }
+.admin-auth-submit:disabled { opacity: .65; cursor: wait; }
+@media (max-width: 480px) { .admin-auth-card { padding: 25px 21px; } }
+
+/* System monitoring dashboard */
+.monitor-hero{display:flex;align-items:center;justify-content:space-between;gap:20px;background:linear-gradient(115deg,#142b49,#111c2e 70%)}
+.monitor-hero h2{font-size:23px;margin:5px 0}.monitor-hero p{margin:0;color:var(--muted)}
+.monitor-actions{display:flex;align-items:center;gap:13px;flex-wrap:wrap}.muted-small{color:var(--muted);font-size:11px}
+.monitor-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-bottom:16px}
+.monitor-grid-3{grid-template-columns:repeat(3,minmax(0,1fr))}.monitor-metric b{font-size:22px;letter-spacing:.01em}
+.monitor-checks{display:grid}.monitor-check{display:flex;align-items:center;justify-content:space-between;gap:15px;padding:13px 2px;border-bottom:1px solid var(--line)}
+.monitor-check:last-child{border-bottom:0}.monitor-check b,.monitor-check small{display:block}.monitor-check small{color:var(--muted);font-size:11px;margin-top:3px;max-width:780px}
+.monitor-note{margin-top:15px}.pill.active{background:#123a31;color:#78e0b4}
+@media(max-width:900px){.monitor-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){.monitor-hero{align-items:flex-start;flex-direction:column}.monitor-grid,.monitor-grid-3{grid-template-columns:1fr 1fr}.monitor-actions{align-items:flex-start;flex-direction:column}}
