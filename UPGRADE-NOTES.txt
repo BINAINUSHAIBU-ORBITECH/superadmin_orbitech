@@ -1,0 +1,45 @@
+ORBITECH-TV WORLD — CONTINUOUS PLAYBACK UPGRADE
+
+Preserves the existing dashboard markup and CSS.
+
+Added:
+- Automatic next-movie playback when a video finishes.
+- Stream error recovery attempts and skip-to-next behavior for failed streams.
+- HLS fatal-error recovery for network and media errors.
+- Watch-history persistence in localStorage (btech_movie_watch_history_v1).
+- Recent-movie tracking expanded to 50 entries.
+- Buffering/playing/recovery status updates in the existing channel status label.
+- Guard against concurrent archive discovery runs and a retry function.
+
+Notes:
+- The 3,000-film archive catalog remains a discovery target, not a guarantee that 3,000 playable items are available.
+- Playback requires internet access and valid, accessible source files. Respect each item's rights and terms.
+- Browser autoplay policies may require a user click or muted playback.
+
+MORE VIDEO CATALOG UPGRADE
+
+- Expanded runtime discovery target to up to 6,000 additional films across several Internet Archive open/archive searches.
+- The app checks metadata for a declared runtime of at least 60 minutes and a direct video file before adding a title.
+- Archive-discovered titles are preserved if the base movie list is reinitialized.
+- This is a discovery target, not a guarantee: actual number and playback depend on available metadata, rights, network access, and source availability.
+
+NEXT UPGRADE — WATCH HISTORY, RESUME AND FILTERS
+
+- Added local watch history modal with resume buttons and clear-history action.
+- Saves playback position periodically and attempts to resume at the saved position.
+- Added genre and release-year filters to the existing search row.
+- Filter options are metadata-driven: genre/year filtering works only where the source supplies that metadata.
+- Existing dashboard theme and major layout are retained.
+
+NEXT UPGRADE — PLAYLISTS, FAVORITES AND RECOMMENDATIONS
+
+- Adds a Favorites collection saved locally in the browser.
+- Adds a user-managed movie playlist with play, queue/remove and clear actions.
+- Adds basic recommendations based on the most recently watched movie's genre metadata when available.
+- Keeps the existing dashboard design and adds compact actions alongside search/filter controls.
+- Recommendation quality depends on movie metadata; it does not claim AI personalization.
+
+MOVIE DETAILS & SORTING UPGRADE
+- Added sort options for title, year, duration and rating when metadata exists.
+- Added movie details overlay with available poster, synopsis, metadata, play, favorite and playlist actions.
+- Preserves existing dashboard structure and does not fabricate missing metadata.
