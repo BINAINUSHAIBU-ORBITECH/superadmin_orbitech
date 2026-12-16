@@ -1,0 +1,222 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="hosting-provider" content="Netlify">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#050816">
+  <meta name="description" content="ORBITECH-TV WORLD — Global Streaming Dashboard">
+  <meta name="application-name" content="ORBITECH-TV WORLD">
+  <title>ORBITECH-TV WORLD — Global Streaming</title>
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/layout.css">
+  <link rel="stylesheet" href="css/responsive.css">
+  <link rel="stylesheet" href="css/watch-history.css">
+  <link rel="stylesheet" href="css/orbitech-merge-overrides.css">
+  <script src="https://cdn.jsdelivr.net/npm/hls.js@latest"></script>
+</head>
+<body>
+<div class="app" id="app">
+
+  <aside class="sidebar" aria-label="ORBITECH-TV WORLD navigation">
+    <div class="logo"><img class="orbitech-brand-mark" src="assets/btech-tv-world-channels.svg" alt="" aria-hidden="true"><span>ORBITECH-TV WORLD</span></div>
+    <div class="sub">Global IPTV · Live catalog</div>
+    <div class="world-quicklinks">
+      <button type="button" class="nav-btn world-all active" id="worldAllChannels">📺 All Channels <span id="allChannelsCount">—</span></button>
+      <button type="button" class="nav-btn world-favorites" id="worldFavorites">⭐ Favorites <span id="worldFavoritesCount">0</span></button>
+    </div>
+    <div class="menu-title">🌍 COUNTRIES <span id="worldCountryTotal">179</span></div>
+    <div id="countryMenu" class="menu-list world-scroll-list" aria-label="Countries"></div>
+    <div class="menu-title">▦ CATEGORIES <span id="worldCategoryTotal">29</span></div>
+    <div id="categoryMenu" class="menu-list world-scroll-list" aria-label="Categories"></div>
+    <div class="world-sidebar-footer">
+      <button type="button" class="nav-btn" id="reloadWorldCatalog">↻ Reload catalog</button>
+      
+    </div>
+  </aside>
+
+  <main class="main">
+    <header class="topbar">
+      <div class="search-box search-and-filters">
+        <input id="channelSearchInput" type="search"
+          oninput="search(this.value)"
+          placeholder="Search channels and movies..."
+          aria-label="Search movies"
+          autocomplete="off" spellcheck="false">
+        <select id="genreFilter" aria-label="Filter by genre" onchange="applyMovieFilters()" title="Filter by genre">
+          <option value="all">All genres</option>
+          <option value="Action">Action</option><option value="Adventure">Adventure</option>
+          <option value="Animation">Animation</option><option value="Comedy">Comedy</option>
+          <option value="Crime">Crime</option><option value="Documentary">Documentary</option>
+          <option value="Drama">Drama</option><option value="Family">Family</option>
+          <option value="Fantasy">Fantasy</option><option value="Horror">Horror</option>
+          <option value="Mystery">Mystery</option><option value="Romance">Romance</option>
+          <option value="Science Fiction">Science Fiction</option><option value="Thriller">Thriller</option>
+          <option value="Western">Western</option>
+        </select>
+        <select id="yearFilter" aria-label="Filter by year" onchange="applyMovieFilters()" title="Filter by year">
+          <option value="all">All years</option>
+        </select>
+        <button type="button" class="history-action" onclick="resumeLastMovie()">▶ Resume</button>
+        <button type="button" class="history-action" onclick="showWatchHistory()">🕘 History</button>
+        <button type="button" class="history-action" onclick="showFavorites()">★ Favorites</button>
+        <button type="button" class="history-action" onclick="showMoviePlaylist()">☷ Playlist</button><select id="sortMoviesSelect" aria-label="Sort movies" onchange="applyMovieSort()"><option value="default">Sort: Default</option><option value="title-asc">Title A–Z</option><option value="title-desc">Title Z–A</option><option value="year-desc">Newest year</option><option value="year-asc">Oldest year</option><option value="duration-desc">Longest</option><option value="rating-desc">Highest rating</option></select>
+      </div>
+      <div class="topbar-status"><a href="user.html" style="color:#8fd0ff;text-decoration:none;font-weight:700">👤 My ORBITECH</a> <a href="admin.html" style="color:#ffd27a;text-decoration:none;font-weight:800">🛡 Super Admin</a>
+        <div class="live">🔴 ORBITECH-TV LIVE</div>
+        <div id="subscriptionStatus" class="subscription-status">TRIAL 03:00</div>
+      </div>
+    </header>
+
+    <section class="hero">
+      <h3>ORBITECH-TV WORLD</h3>
+      <div class="stats">
+        <div class="stat">🎬 <strong id="total">0</strong><span>TOTAL</span></div>
+        <div class="stat">⭐ <strong id="fav">0</strong><span>FAV</span></div>
+        <div class="stat">⚫ <strong id="dead">0</strong><span>DEAD</span></div>
+        <div class="stat">🌍 <strong id="live">0</strong><span>LIVE</span></div>
+      </div>
+    </section>
+
+    <section class="btech-screen-monitor screen-monitor">
+      <div class="player-container" id="btechPlayerContainer">
+        <video id="video" controls autoplay muted playsinline preload="metadata"
+          aria-label="ORBITECH-TV WORLD video stream"></video>
+
+        <div class="btech-player-watermark">
+          <div class="btech-watermark-text"><strong>ORBITECH-TV</strong><span>WORLD</span></div>
+        </div>
+
+        <div class="btech-player-live-badge"><span></span> LIVE</div>
+
+        <div class="btech-player-channel-overlay">
+          <strong id="btechPlayerChannelNumber">MOVIE 000</strong>
+          <span id="btechPlayerChannelName"> No movie selected </span>
+        </div>
+
+        <div id="btechFullscreenHint" class="btech-fullscreen-hint">ORBITECH-TV WORLD</div>
+
+        <div id="trialTimer" class="dashboard-trial-timer" aria-live="polite">
+          FREE TRIAL <strong>03:00</strong>
+        </div>
+      </div>
+
+      <div class="quality-selector">
+        <button type="button">Quality: <span data-current-quality>auto</span></button>
+        <div data-quality-menu></div>
+      </div>
+
+      <div class="controls">
+        <button onclick="next()">▶ Next</button>
+        <button onclick="prev()">◀ Prev</button>
+        <button onclick="toggleMute()">🔊 Mute</button>
+        <button onclick="toggleFullscreen()">⛶ Fullscreen</button>
+        <button onclick="loadUltra()">🚀 Global</button>
+        <div class="designer-credit">Design by <span>BINAINU SHAIBU</span> | BTECH WEBSITE DESIGN</div>
+      </div>
+    </section>
+
+    <section class="btech-channel-display channel-display-section">
+      <div class="channel-display-header">
+        <h2 id="channelDisplayTitle">🎬 ORBITECH-TV WORLD</h2>
+        <span id="channelCountLabel">0 channels</span>
+      </div>
+      <div class="channel-wrapper" id="channelWrapper" tabindex="0">
+        <div class="channels" id="grid" aria-live="polite"></div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<!-- Package selector -->
+<div id="packageSelectorOverlay" class="package-selector-overlay" hidden>
+  <div class="package-selector">
+    <div class="package-selector-header">
+      <span class="package-label">ORBITECH-TV WORLD</span>
+      <h2>Choose Your Package</h2>
+      <p>Your free trial has expired. Select a channel package to continue.</p>
+    </div>
+    <div class="package-selector-body">
+      <div class="package-field">
+        <label for="packageSelect">Channel Package</label>
+        <select id="packageSelect"><option value="">Select Package</option></select>
+      </div>
+      <div id="selectedPackageDetails" class="selected-package-details" hidden>
+        <div class="package-detail"><span>Package</span><strong id="selectedPackageName">—</strong></div>
+        <div class="package-detail"><span>Channels</span><strong id="selectedPackageChannels">—</strong></div>
+        <div class="package-detail"><span>Price</span><strong id="selectedPackagePrice">—</strong></div>
+        <div class="package-detail"><span>Validity</span><strong id="selectedPackageValidity">30 Days</strong></div>
+      </div>
+      <div class="activation-form">
+        <div class="package-field"><label for="activationName">Full Name</label><input id="activationName" type="text" autocomplete="name"></div>
+        <div class="package-field"><label for="activationEmail">Email</label><input id="activationEmail" type="email" autocomplete="email"></div>
+        <div class="package-field"><label for="activationPhone">Phone</label><input id="activationPhone" type="tel" autocomplete="tel"></div>
+      </div>
+      <button id="activatePackageBtn" class="activate-package-btn" disabled>Activate Selected Package</button>
+      <div id="activationMessage" class="activation-message"></div>
+    </div>
+  </div>
+</div>
+
+<!-- Receipt -->
+<div id="activationReceiptOverlay" class="activation-receipt-overlay" hidden>
+  <div class="activation-receipt">
+    <div class="receipt-success">✓</div>
+    <h2>Package Activated</h2>
+    <p class="receipt-subtitle">Your ORBITECH-TV package has been activated successfully.</p>
+    <div class="receipt-details">
+      <div><span>Customer</span><strong id="receiptName">—</strong></div>
+      <div><span>Email</span><strong id="receiptEmail">—</strong></div>
+      <div><span>Phone</span><strong id="receiptPhone">—</strong></div>
+      <div><span>Package</span><strong id="receiptPackage">—</strong></div>
+      <div><span>Channels</span><strong id="receiptChannels">—</strong></div>
+      <div><span>Price</span><strong id="receiptPrice">—</strong></div>
+      <div><span>Validity</span><strong id="receiptValidity">—</strong></div>
+      <div><span>Activation Date</span><strong id="receiptActivationDate">—</strong></div>
+      <div><span>Expiry Date</span><strong id="receiptExpiryDate">—</strong></div>
+      <div><span>Activation Type</span><strong id="receiptType">DEMO</strong></div>
+    </div>
+    <button id="continueToDashboardBtn" class="continue-dashboard-btn">Continue to Dashboard</button>
+  </div>
+</div>
+
+<div id="watchHistoryOverlay" class="watch-history-overlay" hidden role="dialog" aria-modal="true" aria-labelledby="watchHistoryTitle">
+  <section class="watch-history-panel">
+    <div class="watch-history-heading"><h2 id="watchHistoryTitle">🕘 Watch History</h2><button type="button" onclick="hideWatchHistory()" aria-label="Close history">✕</button></div>
+    <p class="watch-history-help">Your viewing progress is stored locally in this browser.</p>
+    <div id="watchHistoryList" class="watch-history-list"></div>
+    <button type="button" class="clear-history-button" onclick="clearWatchHistory()">Clear watch history</button>
+  </section>
+</div>
+
+<div id="movieDetailsOverlay" class="watch-history-overlay" hidden role="dialog" aria-modal="true" aria-labelledby="movieDetailsTitle"><section class="watch-history-panel movie-details-panel"><div class="watch-history-heading"><h2 id="movieDetailsTitle">Movie details</h2><button type="button" onclick="hideMovieDetails()">✕</button></div><div id="movieDetailsBody"></div></section></div>
+<div id="movieCollectionOverlay" class="watch-history-overlay" hidden role="dialog" aria-modal="true" aria-labelledby="movieCollectionTitle">
+  <section class="watch-history-panel">
+    <div class="watch-history-heading"><h2 id="movieCollectionTitle">Movie Collection</h2><button type="button" onclick="hideMovieCollection()" aria-label="Close collection">✕</button></div>
+    <p id="movieCollectionHelp" class="watch-history-help">Manage your movie collection.</p>
+    <div id="movieCollectionList" class="watch-history-list"></div>
+    <div class="movie-collection-actions">
+      <button type="button" onclick="playMoviePlaylist()">▶ Play playlist</button>
+      <button type="button" onclick="clearMoviePlaylist()">Clear playlist</button>
+    </div>
+  </section>
+</div>
+<script src="js/access-control.js" defer></script>
+<script src="js/config.js" defer></script>
+<script src="js/state.js" defer></script>
+<script src="js/trial.js" defer></script>
+<script src="js/player.js" defer></script>
+  <script src="js/movie-collections.js" defer></script>
+  <script src="js/movie-details-sort.js" defer></script>
+<script src="js/licensed-streams.js" defer></script>
+<script src="js/movies.js" defer></script>
+<script src="js/archive-library.js" defer></script>
+<script src="js/channels.js" defer></script>
+<script src="js/package-access.js" defer></script>
+<script src="js/packages.js" defer></script>
+<script src="js/ui.js" defer></script>
+<script src="js/orbit-world-catalog.js" defer></script>
+<script src="js/app.js" defer></script>
+<script src="js/autoplay.js" defer></script>
+</body>
+</html>
